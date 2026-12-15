@@ -1,4 +1,6 @@
-# coachU
+# CoachU
+
+<img width="1188" height="526" alt="image" src="https://github.com/user-attachments/assets/6013c5fc-3f1e-412f-9a4a-d5c45d0b3c2e" />
 
 coachU is a coaching session booking app. Coaches publish availability, students book and cancel one-on-one sessions, and the enrollment team controls who may book. It replaces booking by text message and a shared spreadsheet.
 
