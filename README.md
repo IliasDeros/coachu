@@ -41,17 +41,6 @@ docker compose run --rm web pnpm test
 
 Backend tests use a separate `coachu_test` database on the same Postgres. It is created and migrated automatically, and test files run one at a time.
 
-### Develop without Docker for the apps
-
-```bash
-docker compose up -d db
-pnpm install
-pnpm db:deploy && pnpm db:seed
-pnpm dev                 # API on :3000, web on :5173
-```
-
-Other useful scripts: `pnpm typecheck`, `pnpm lint`, `pnpm generate` (OpenAPI spec and typed client), `pnpm db:migrate`, `pnpm db:reset`.
-
 ## Signing in
 
 Authentication is handled by [Clerk](https://clerk.com). The Clerk **development** keys are shared privately with the reviewers and are never committed. Put them in `.env`:
@@ -271,7 +260,3 @@ Translations (French and others), deployment and a production build, real SMS an
 ## How AI tools were used
 
 AI tool used: **Claude**. It helped with the design interview that produced the plan, scaffolding, writing code and tests from that plan, and drafting this README. I reviewed everything and I'm accountable for every line, and I can explain and change any part of it in the follow-up interview.
-
-## Time spent
-
-_To fill in before submitting: roughly how long it took, and what was left for the next steps above._
