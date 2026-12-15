@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import logo from '@/assets/coachu_logo.png'
 import { UserButton } from '@clerk/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useListNotifications } from '@/api/generated/endpoints/notifications/notifications'
@@ -40,7 +41,7 @@ export function Header() {
   return (
     <header className="bg-primary text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-2">
-        <span className="text-lg font-bold">{strings.brand}</span>
+        <Link to="/" aria-label={strings.brand}><img src={logo} alt={strings.brand} className="-my-2 h-14 w-auto" /></Link>
         <nav className="flex items-center gap-1">
           {me.role === 'student' && (
             <>
