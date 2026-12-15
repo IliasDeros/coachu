@@ -1,0 +1,23 @@
+export interface Clock {
+  now(): Date
+}
+
+export class SystemClock implements Clock {
+  now(): Date {
+    return new Date()
+  }
+}
+
+/** Settable clock for tests. */
+export class FakeClock implements Clock {
+  constructor(private current: Date) {}
+  now(): Date {
+    return new Date(this.current)
+  }
+  set(date: Date): void {
+    this.current = new Date(date)
+  }
+  advance(ms: number): void {
+    this.current = new Date(this.current.getTime() + ms)
+  }
+}

@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+onlyBuiltDependencies:
+  - '@clerk/shared'
+  - '@prisma/engines'
+  - esbuild
+  - prisma
+  - '@tailwindcss/oxide'

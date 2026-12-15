@@ -1,0 +1,28 @@
+{
+  "name": "coachu",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "pnpm -r test",
+    "generate": "pnpm --filter @coachu/api openapi && pnpm --filter @coachu/web generate",
+    "db:migrate": "pnpm --filter @coachu/api db:migrate",
+    "db:deploy": "pnpm --filter @coachu/api db:deploy",
+    "db:seed": "pnpm --filter @coachu/api db:seed",
+    "db:reset": "pnpm --filter @coachu/api db:reset"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

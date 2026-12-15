@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  COACH
+  STUDENT
+  ENROLLMENT_ADMIN
+}
+
+enum StudentStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum BookingStatus {
+  BOOKED
+  CANCELLED
+}
+
+enum NotificationType {
+  SESSION_BOOKED
+  SESSION_CANCELLED
+}
+
+// ===================== Enrollment module =====================
+model User {
+  id                String         @id @default(uuid()) @db.Uuid
+  email             String         @unique // lowercase
+  name              String
+  role              Role
+  timezone          String         @default("America/Toronto") // IANA
+  timezoneConfirmed Boolean        @default(false) // false: web adopts the browser zone once
+  clerkUserId       String?        @unique
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  student           Student?
+  coach             Coach?
+  notifications     Notification[]
+}
+
+model Student {
+  userId   String        @id @db.Uuid
+  status   StudentStatus @default(ACTIVE)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+}
+
+model Coach {
+  userId String              @id @db.Uuid
+  user   User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  blocks AvailabilityBlock[]
+}
+
+// ===================== Scheduling module =====================
+model AvailabilityBlock {
+  id        String    @id @default(uuid()) @db.Uuid
+  coachId   String    @db.Uuid
+  startsAt  DateTime  @db.Timestamptz(3)
+  endsAt    DateTime  @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  coach     Coach     @relation(fields: [coachId], references: [userId], onDelete: Restrict)
+  bookings  Booking[]
+
+  @@index([coachId, startsAt])
+}
+
+model Booking {
+  id          String            @id @default(uuid()) @db.Uuid
+  code        String            @unique // 8 lowercase alphanumerics
+  blockId     String            @db.Uuid
+  studentId   String            @db.Uuid
+  status      BookingStatus     @default(BOOKED)
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+  cancelledAt DateTime?         @db.Timestamptz(3)
+  block       AvailabilityBlock @relation(fields: [blockId], references: [id], onDelete: Restrict)
+  student     Student           @relation(fields: [studentId], references: [userId], onDelete: Restrict)
+
+  @@index([studentId, status])
+  @@index([blockId])
+}
+
+// ===================== Notifications module =====================
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  payload   Json
+  readAt    DateTime?        @db.Timestamptz(3)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
