@@ -40,9 +40,15 @@ services:
     environment:
       VITE_API_PROXY_TARGET: http://api:3000
       VITE_AUTH_MODE: ${AUTH_MODE:-clerk}
+      CHOKIDAR_USEPOLLING: "true" # file events can be unreliable on bind mounts
     depends_on:
       - api
     command: pnpm --filter @coachu/web dev --host
+    # Hot reload: mount only the sources. node_modules stay in the image because
+    # they hold platform-specific binaries that must not come from the host.
+    volumes:
+      - ./apps/web/src:/app/apps/web/src
+      - ./apps/web/index.html:/app/apps/web/index.html
     ports:
       - "5173:5173"
 
