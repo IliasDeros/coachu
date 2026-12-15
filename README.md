@@ -171,7 +171,7 @@ Prisma's schema language can't express the partial index or the exclusion constr
 
 ### API contract
 
-The Zod schemas in the API produce the OpenAPI document (`apps/api/openapi.json`), which generates a typed React Query client (`pnpm generate`). The 30 or 60 minute choice is an enum in that document, so the UI reads it from the generated types. Because the client is generated, a change that breaks the contract fails the TypeScript build; for that reason there are no component or end-to-end UI tests.
+The Zod schemas in the API produce the OpenAPI document (`apps/api/openapi.json`, git-ignored), which generates a typed React Query client (`pnpm generate`). The 30 or 60 minute choice is an enum in that document, so the UI reads it from the generated types. Because the client is generated, a change that breaks the contract fails the TypeScript build; for that reason there are no component or end-to-end UI tests.
 
 Errors are `application/problem+json` with a stable `code`:
 

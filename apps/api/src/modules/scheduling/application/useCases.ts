@@ -4,7 +4,7 @@ import type { EventBus } from '../../../platform/events'
 import type { EnrollmentPort } from '../../enrollment'
 import { generateBookingCode } from '../domain/bookingCode'
 import { overlaps } from '../domain/interval'
-import { assertBlockCreatable, assertBookable, assertCancellable, horizonEnd, type Block, type Booking } from '../domain/rules'
+import { assertBlockCreatable, assertBookable, assertCancellable, assertCancellableByCoach, horizonEnd, type Block, type Booking } from '../domain/rules'
 import type { SchedulingRepository } from './ports'
 
 export interface SchedulingDeps {
@@ -19,11 +19,23 @@ const MAX_RANGE_DAYS = 62
 const DAY_MS = 86_400_000
 
 export function createSchedulingUseCases({ repo, enrollment, clock, bus }: SchedulingDeps) {
-  async function publishSession(type: 'SessionBooked' | 'SessionCancelled', booking: Booking, block: Block) {
-    const coach = await enrollment.getCoach(block.coachId)
-    const coachName = coach?.name ?? 'Your coach'
+  async function coachNameOf(coachId: string) {
+    return (await enrollment.getCoach(coachId))?.name ?? 'Your coach'
+  }
+
+  const sessionView = (booking: Booking, block: Block, coachName: string) => ({
+    id: booking.id, code: booking.code, status: booking.status, startsAt: block.startsAt, endsAt: block.endsAt,
+    cancelledAt: booking.cancelledAt, coach: { id: block.coachId, name: coachName },
+  })
+
+  async function publishSessionEvent(
+    event: { type: 'SessionBooked' } | { type: 'SessionCancelled'; cancelledBy: 'student' | 'coach' },
+    booking: Booking,
+    block: Block,
+    coachName: string,
+  ) {
     await bus.publish({
-      type,
+      ...event,
       bookingId: booking.id,
       code: booking.code,
       studentId: booking.studentId,
@@ -33,9 +45,11 @@ export function createSchedulingUseCases({ repo, enrollment, clock, bus }: Sched
       endsAt: block.endsAt.toISOString(),
       occurredAt: clock.now().toISOString(),
     })
-    return {
-      id: booking.id, code: booking.code, status: booking.status, startsAt: block.startsAt, endsAt: block.endsAt,
-      cancelledAt: booking.cancelledAt, coach: { id: block.coachId, name: coachName },
+  }
+
+  function assertRange(from: Date, to: Date) {
+    if (to <= from || to.getTime() - from.getTime() > MAX_RANGE_DAYS * DAY_MS) {
+      throw new DomainError('VALIDATION_ERROR', `The range must be positive and at most ${MAX_RANGE_DAYS} days.`)
     }
   }
 
@@ -65,9 +79,7 @@ export function createSchedulingUseCases({ repo, enrollment, clock, bus }: Sched
     },
 
     async listFreeSlots(coachId: string, from: Date, to: Date) {
-      if (to <= from || to.getTime() - from.getTime() > MAX_RANGE_DAYS * DAY_MS) {
-        throw new DomainError('VALIDATION_ERROR', `The range must be positive and at most ${MAX_RANGE_DAYS} days.`)
-      }
+      assertRange(from, to)
       const now = clock.now()
       const end = horizonEnd(now)
       const blocks = await repo.listFreeBlocks(coachId, from, to > end ? end : to, now)
@@ -78,9 +90,7 @@ export function createSchedulingUseCases({ repo, enrollment, clock, bus }: Sched
     },
 
     async listCoachBlocks(coachId: string, from: Date, to: Date) {
-      if (to <= from || to.getTime() - from.getTime() > MAX_RANGE_DAYS * DAY_MS) {
-        throw new DomainError('VALIDATION_ERROR', `The range must be positive and at most ${MAX_RANGE_DAYS} days.`)
-      }
+      assertRange(from, to)
       const blocks = await repo.listCoachBlocks(coachId, from, to)
       const names = await enrollment.getNames(blocks.flatMap((b) => (b.booking ? [b.booking.studentId] : [])))
       return blocks.map((b) => ({
@@ -117,19 +127,40 @@ export function createSchedulingUseCases({ repo, enrollment, clock, bus }: Sched
         }
       }
       if (!result) throw new Error('unreachable')
-      return publishSession('SessionBooked', result.booking, result.block)
+      const coachName = await coachNameOf(result.block.coachId)
+      await publishSessionEvent({ type: 'SessionBooked' }, result.booking, result.block, coachName)
+      return sessionView(result.booking, result.block, coachName)
     },
 
     async cancelSession(studentId: string, bookingId: string) {
       const { booking, block } = await repo.transaction(async (tx) => {
-        const found = await tx.lockBooking(bookingId)
-        if (!found || found.studentId !== studentId) throw new DomainError('NOT_FOUND', 'Session not found.')
-        const block = await tx.getBlock(found.blockId)
-        if (!block) throw new DomainError('NOT_FOUND', 'Session not found.')
-        assertCancellable({ booking: found, block, now: clock.now() })
-        return { booking: await tx.cancelBooking(bookingId, clock.now()), block }
+        const now = clock.now()
+        const found = await tx.lockStudentBooking(bookingId, studentId)
+        const block = found && (await tx.getBlock(found.blockId))
+        if (!found || !block) throw new DomainError('NOT_FOUND', 'Session not found.')
+        assertCancellable({ booking: found, block, now })
+        return { booking: await tx.cancelBooking(bookingId, now), block }
       })
-      return publishSession('SessionCancelled', booking, block)
+      const coachName = await coachNameOf(block.coachId)
+      await publishSessionEvent({ type: 'SessionCancelled', cancelledBy: 'student' }, booking, block, coachName)
+      return sessionView(booking, block, coachName)
+    },
+
+    /** The coach is unavailable, so the block is withdrawn too; otherwise the time would reopen to other students. */
+    async cancelSessionAsCoach(coachId: string, bookingId: string) {
+      const { booking, block } = await repo.transaction(async (tx) => {
+        const now = clock.now()
+        const found = await tx.lockCoachBooking(bookingId, coachId)
+        const block = found && (await tx.getBlock(found.blockId))
+        if (!found || !block) throw new DomainError('NOT_FOUND', 'Session not found.')
+        assertCancellableByCoach({ booking: found, block, now })
+        const booking = await tx.cancelBooking(bookingId, now)
+        await tx.softDeleteBlock(block.id, now)
+        return { booking, block }
+      })
+      const coachName = await coachNameOf(coachId)
+      await publishSessionEvent({ type: 'SessionCancelled', cancelledBy: 'coach' }, booking, block, coachName)
+      return sessionView(booking, block, coachName)
     },
 
     async listMyBookings(studentId: string, scope: 'upcoming' | 'all') {

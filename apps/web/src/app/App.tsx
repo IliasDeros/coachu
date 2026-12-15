@@ -3,6 +3,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { getGetMeQueryKey, useGetMe, useUpdateMe } from '@/api/generated/endpoints/enrollment/enrollment'
 import { NotRegistered } from '@/auth/NotRegistered'
+import { errorCode } from '@/messages/errors'
 import { strings } from '@/messages/strings'
 import { browserZone } from '@/time/zone'
 import { MeContext } from './MeContext'
@@ -19,7 +20,7 @@ export function App() {
     if (needsZone) update.mutate({ data: { timezone: browserZone() } })
   }, [needsZone])
 
-  if ((me.error as { code?: string } | null)?.code === 'NOT_REGISTERED') return <NotRegistered />
+  if (errorCode(me.error) === 'NOT_REGISTERED') return <NotRegistered />
   if (me.error) return <p className="p-8 text-destructive">{(me.error as Error).message}</p>
   if (!me.data) return <p className="p-8">{strings.loading}</p>
   return (

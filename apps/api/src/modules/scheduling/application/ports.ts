@@ -4,7 +4,10 @@ import type { Block, Booking } from '../domain/rules'
 export interface SchedulingTx {
   lockStudent(studentId: string): Promise<void>
   lockBlock(blockId: string): Promise<Block | null>
-  lockBooking(bookingId: string): Promise<Booking | null>
+  /** Locks the booking only if it belongs to the student. */
+  lockStudentBooking(bookingId: string, studentId: string): Promise<Booking | null>
+  /** Locks the booking only if its block belongs to the coach. */
+  lockCoachBooking(bookingId: string, coachId: string): Promise<Booking | null>
   getBlock(blockId: string): Promise<Block | null>
   activeBookingForBlock(blockId: string): Promise<Booking | null>
   countUpcomingBookings(studentId: string, now: Date): Promise<number>

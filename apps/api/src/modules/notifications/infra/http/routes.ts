@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { actorOf } from '../../../../platform/auth/guards'
-import { DomainError, problemSchema } from '../../../../platform/errors'
+import { DomainError, problemResponses as problems } from '../../../../platform/errors'
 import type { NotificationRepository, NotificationView } from '../../domain/notification'
 
 const notificationSchema = z.object({
@@ -10,7 +10,6 @@ const notificationSchema = z.object({
   payload: z.record(z.string(), z.unknown()), readAt: z.iso.datetime().nullable(), createdAt: z.iso.datetime(),
 })
 const out = (n: NotificationView) => ({ ...n, readAt: n.readAt?.toISOString() ?? null, createdAt: n.createdAt.toISOString() })
-const problems = { 401: problemSchema, 403: problemSchema, 404: problemSchema }
 
 export function notificationRoutes(app: FastifyInstance, repo: NotificationRepository, now: () => Date) {
   const r = app.withTypeProvider<ZodTypeProvider>()

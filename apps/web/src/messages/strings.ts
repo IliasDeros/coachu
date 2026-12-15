@@ -16,6 +16,8 @@ export const strings = {
     CANCELLATION_WINDOW_CLOSED: 'Please call your coach at the number on file.',
     BLOCK_OVERLAP: 'That overlaps with another availability block.',
     BLOCK_HAS_BOOKING: "This block has a booking and can't be deleted.",
+    SLOT_IN_PAST: 'That time has already started. Pick another.',
+    SESSION_STARTED: 'This session has already started.',
     generic: 'Something went wrong.',
   },
 } as const
@@ -39,7 +41,8 @@ export const text2 = {
   availability: {
     today: 'Today', addRecurring: 'Add recurring availability', add: 'Add block', addTitle: 'Add availability', start: 'Start time', duration: 'Duration',
     delete: 'Delete block', free: 'Open', booked: 'Booked', recurringTitle: 'Recurring availability', weekdays: 'Weekdays', from: 'From', to: 'To',
-    weeks: 'Number of weeks', publish: 'Publish', created: 'Availability published', deleted: 'Block deleted', cannotDelete: "This block has a booking and can't be deleted.",
+    weeks: 'Number of weeks', publish: 'Publish', created: 'Availability published', deleted: 'Block deleted', cancelSession: 'Cancel session', cancelSessionTitle: 'Cancel this session?',
+    cancelSessionBody: 'The student is notified and this time is removed from your availability.', keep: 'Keep it', sessionCancelled: 'Session cancelled', cannotDelete: "This block has a booking and can't be deleted.",
   },
   students: {
     register: 'Register student', name: 'Name', email: 'Email', zone: 'Time zone (optional)', status: 'Status', suspend: 'Suspend', reactivate: 'Reactivate',

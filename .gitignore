@@ -9,3 +9,4 @@ apps/api/src/generated
 .vite
 coverage
 PROGRESS.md
+apps/api/openapi.json

@@ -85,6 +85,31 @@ describe('cancelSession', () => {
   })
 })
 
+describe('cancelSessionAsCoach', () => {
+  it('cancels inside the 24h window, withdraws the block and publishes cancelledBy coach', async () => {
+    const b = repo.addBlock('coachA', at(2), at(3))
+    const booking = await uc.bookSession('s1', b.id)
+    await expect(uc.cancelSessionAsCoach('coachA', booking.id)).resolves.toMatchObject({ status: 'CANCELLED' })
+    expect(repo.blocks[0]!.deletedAt).not.toBeNull()
+    expect(await uc.listFreeSlots('coachA', at(0), at(200))).toHaveLength(0)
+    expect(bus.events.at(-1)).toMatchObject({ type: 'SessionCancelled', cancelledBy: 'coach', studentId: 's1' })
+  })
+  it("hides another coach's bookings as NOT_FOUND", async () => {
+    const b = repo.addBlock('coachA', at(48), at(49))
+    const booking = await uc.bookSession('s1', b.id)
+    expect(await codeOf(uc.cancelSessionAsCoach('coachB', booking.id))).toBe('NOT_FOUND')
+  })
+  it('refuses a session that has started, and a second cancel', async () => {
+    const b = repo.addBlock('coachA', at(1), at(2))
+    const booking = await uc.bookSession('s1', b.id)
+    clock.set(at(1.5))
+    expect(await codeOf(uc.cancelSessionAsCoach('coachA', booking.id))).toBe('SESSION_STARTED')
+    clock.set(NOW)
+    await uc.cancelSessionAsCoach('coachA', booking.id)
+    expect(await codeOf(uc.cancelSessionAsCoach('coachA', booking.id))).toBe('ALREADY_CANCELLED')
+  })
+})
+
 describe('deleteBlock', () => {
   it('refuses with an active booking, succeeds with only a cancelled one', async () => {
     const b = repo.addBlock('coachA', at(48), at(49))

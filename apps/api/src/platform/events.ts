@@ -11,7 +11,7 @@ export interface SessionEventBase {
 
 export type DomainEvent =
   | ({ type: 'SessionBooked' } & SessionEventBase)
-  | ({ type: 'SessionCancelled' } & SessionEventBase)
+  | ({ type: 'SessionCancelled'; cancelledBy: 'student' | 'coach' } & SessionEventBase)
 
 export type EventType = DomainEvent['type']
 export type EventOf<T extends EventType> = Extract<DomainEvent, { type: T }>

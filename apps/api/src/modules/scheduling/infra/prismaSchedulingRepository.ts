@@ -24,9 +24,18 @@ class PrismaTx implements SchedulingTx {
     if (rows.length === 0) return null
     return this.getBlock(blockId)
   }
-  async lockBooking(bookingId: string) {
-    const rows = await this.tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Booking" WHERE id = ${bookingId}::uuid FOR UPDATE`
-    if (rows.length === 0) return null
+  async lockStudentBooking(bookingId: string, studentId: string) {
+    const rows = await this.tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM "Booking" WHERE id = ${bookingId}::uuid AND "studentId" = ${studentId}::uuid FOR UPDATE`
+    return rows.length === 0 ? null : this.getBooking(bookingId)
+  }
+  async lockCoachBooking(bookingId: string, coachId: string) {
+    const rows = await this.tx.$queryRaw<{ id: string }[]>`
+      SELECT b.id FROM "Booking" b JOIN "AvailabilityBlock" a ON a.id = b."blockId"
+      WHERE b.id = ${bookingId}::uuid AND a."coachId" = ${coachId}::uuid FOR UPDATE OF b`
+    return rows.length === 0 ? null : this.getBooking(bookingId)
+  }
+  private async getBooking(bookingId: string) {
     const b = await this.tx.booking.findUnique({ where: { id: bookingId } })
     return b ? toBooking(b) : null
   }

@@ -2,11 +2,10 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { actorOf, requireRole } from '../../../../platform/auth/guards'
-import { problemSchema } from '../../../../platform/errors'
+import { problemResponses as problems } from '../../../../platform/errors'
 import type { SchedulingUseCases } from '../../application/useCases'
 import { blockSchema, bookingSchema, coachBlockSchema, createBlocksBody, rangeQuery, slotSchema } from './schemas'
 
-const problems = { 400: problemSchema, 401: problemSchema, 403: problemSchema, 404: problemSchema, 409: problemSchema, 422: problemSchema }
 const iso = (d: Date) => d.toISOString()
 
 type BookingView = Awaited<ReturnType<SchedulingUseCases['bookSession']>>
@@ -72,5 +71,11 @@ export function schedulingRoutes(app: FastifyInstance, uc: SchedulingUseCases) {
     '/bookings/:id/cancel',
     { preHandler: requireRole('student'), schema: { tags, summary: 'Cancel a session', operationId: 'cancelBooking', params: z.object({ id: z.uuid() }), response: { 200: bookingSchema, ...problems } } },
     async (req) => bookingOut(await uc.cancelSession(actorOf(req).userId, req.params.id)),
+  )
+
+  r.post(
+    '/coaches/me/bookings/:id/cancel',
+    { preHandler: requireRole('coach'), schema: { tags, summary: 'Cancel a student\'s session (coach)', operationId: 'coachCancelBooking', params: z.object({ id: z.uuid() }), response: { 200: bookingSchema, ...problems } } },
+    async (req) => bookingOut(await uc.cancelSessionAsCoach(actorOf(req).userId, req.params.id)),
   )
 }

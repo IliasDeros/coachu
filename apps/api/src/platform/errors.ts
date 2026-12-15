@@ -19,6 +19,7 @@ export const ERROR_STATUS = {
   BLOCK_IN_PAST: 422,
   BLOCK_BEYOND_HORIZON: 422,
   BLOCK_HAS_BOOKING: 409,
+  SESSION_STARTED: 409,
   EMAIL_TAKEN: 409,
 } as const
 
@@ -44,6 +45,11 @@ export const problemSchema = z.object({
 })
 export type Problem = z.infer<typeof problemSchema>
 
+/** Error response schemas shared by every route. */
+export const problemResponses = {
+  400: problemSchema, 401: problemSchema, 403: problemSchema, 404: problemSchema, 409: problemSchema, 422: problemSchema,
+}
+
 const title = (code: string) => {
   const t = code.toLowerCase().replace(/_/g, ' ')
   return t.charAt(0).toUpperCase() + t.slice(1)
@@ -67,7 +73,7 @@ export function errorHandler(err: FastifyError | Error, req: FastifyRequest, rep
     const code = err.statusCode === 404 ? 'NOT_FOUND' : 'VALIDATION_ERROR'
     body = problem(code, err.statusCode, err.message)
   } else {
-    req.log.error({ err }, 'unhandled error'); if (process.env.DBG) console.error('UNHANDLED', err)
+    req.log.error({ err }, 'unhandled error')
     body = problem('INTERNAL_ERROR', 500, 'Something went wrong.')
   }
   return reply.status(body.status).type('application/problem+json').send(body)

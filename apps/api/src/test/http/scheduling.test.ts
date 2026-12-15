@@ -49,6 +49,28 @@ describe('end-to-end flow', () => {
     expect(unread.json().items).toHaveLength(1)
   })
 
+  it('coach cancels inside the 24h window; only the owning coach can; student is notified', async () => {
+    const { app } = await buildTestApp()
+    const coach = await createCoach(db), other = await createCoach(db), student = await createStudent(db), rival = await createStudent(db)
+    const block = await createBlock(db, coach.id, at(5 * HOUR))
+    const book = await app.inject({ method: 'POST', url: '/api/v1/bookings', headers: { authorization: student.auth }, payload: { blockId: block.id } })
+    const url = `/api/v1/coaches/me/bookings/${book.json().id}/cancel`
+
+    expect((await app.inject({ method: 'POST', url, headers: { authorization: other.auth } })).statusCode).toBe(404)
+    expect((await app.inject({ method: 'POST', url, headers: { authorization: student.auth } })).statusCode).toBe(403)
+    // a student cannot cancel someone else's booking either
+    expect((await app.inject({ method: 'POST', url: `/api/v1/bookings/${book.json().id}/cancel`, headers: { authorization: rival.auth } })).statusCode).toBe(404)
+
+    const res = await app.inject({ method: 'POST', url, headers: { authorization: coach.auth } })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().status).toBe('CANCELLED')
+    const slots = await app.inject({ method: 'GET', url: `/api/v1/coaches/${coach.id}/slots?${range}`, headers: { authorization: student.auth } })
+    expect(slots.json()).toHaveLength(0) // the block is withdrawn, not reopened
+    const notes = await app.inject({ method: 'GET', url: '/api/v1/notifications', headers: { authorization: student.auth } })
+    expect(notes.json().items.find((n: { type: string }) => n.type === 'SESSION_CANCELLED').payload.cancelledBy).toBe('coach')
+    expect((await app.inject({ method: 'POST', url, headers: { authorization: coach.auth } })).statusCode).toBe(409)
+  })
+
   it('late cancel gives 409 CANCELLATION_WINDOW_CLOSED as problem+json', async () => {
     const { app } = await buildTestApp()
     const coach = await createCoach(db), student = await createStudent(db)

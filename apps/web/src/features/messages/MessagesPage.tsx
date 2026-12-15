@@ -16,8 +16,8 @@ export function MessagesPage() {
     <div className="space-y-3">
       {data?.items.length === 0 && <p className="text-muted-foreground">{text.messages.none}</p>}
       {data?.items.map((n) => {
-        const p = n.payload as { coachName: string; startsAt: string; code: string }
-        const verb = n.type === 'SESSION_BOOKED' ? 'booked' : 'cancelled'
+        const p = n.payload as { coachName: string; startsAt: string; code: string; cancelledBy?: 'student' | 'coach' }
+        const verb = n.type === 'SESSION_BOOKED' ? 'booked' : p.cancelledBy === 'coach' ? 'cancelled by your coach' : 'cancelled'
         return (
           <Card key={n.id} className={n.readAt ? '' : 'border-primary'}>
             <CardContent className="flex items-center justify-between gap-3 pt-4">

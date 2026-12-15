@@ -7,13 +7,15 @@ import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useMe } from '@/app/MeContext'
-import { messageForError } from '@/messages/errors'
+import { errorCode, messageForError } from '@/messages/errors'
 import { text } from '@/messages/strings'
 import { formatDate, formatTime } from '@/time/format'
 import { dayKey, dayRangeUtc } from '@/time/ranges'
 import { Stepper } from './Stepper'
 
 const BLOCKING = ['STUDENT_SUSPENDED', 'SESSION_CAP_REACHED', 'SESSION_OVERLAP']
+// The chosen time is gone: send the student back to pick another.
+const SLOT_GONE = ['SLOT_TAKEN', 'SLOT_IN_PAST']
 
 export function ConfirmStep() {
   const me = useMe()
@@ -32,7 +34,7 @@ export function ConfirmStep() {
         void navigate({ to: '/sessions' })
       },
       onError: (err) => {
-        if ((err as { code?: string }).code === 'SLOT_TAKEN') {
+        if (SLOT_GONE.includes(errorCode(err) ?? '')) {
           toast.error(messageForError(err))
           void queryClient.invalidateQueries()
           void navigate({ to: '/book', search: { coachId, month: date.slice(0, 7), date } })
@@ -40,7 +42,7 @@ export function ConfirmStep() {
       },
     },
   })
-  const blocked = BLOCKING.includes((book.error as { code?: string } | null)?.code ?? '')
+  const blocked = BLOCKING.includes(errorCode(book.error) ?? '')
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
@@ -68,7 +70,7 @@ export function ConfirmStep() {
           </CardContent>
         </Card>
       )}
-      {book.error && !(book.error as { code?: string }).code?.startsWith('SLOT') && <Alert tone="error">{messageForError(book.error)}</Alert>}
+      {book.error && !SLOT_GONE.includes(errorCode(book.error) ?? '') && <Alert tone="error">{messageForError(book.error)}</Alert>}
       <div className="flex justify-between">
         <Button variant="outline" onClick={() => navigate({ to: '/book', search: { coachId, month: date.slice(0, 7), date } })}>{text.booking.back}</Button>
         <Button disabled={!slot || book.isPending || blocked} onClick={() => slot && book.mutate({ data: { blockId: slot.blockId } })}>{text.booking.confirm}</Button>

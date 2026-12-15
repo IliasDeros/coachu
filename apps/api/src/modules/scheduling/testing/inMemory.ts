@@ -36,7 +36,8 @@ export class InMemorySchedulingRepository implements SchedulingRepository {
         const b = this.blockOf(id)
         return b && !b.deletedAt ? b : null
       },
-      lockBooking: async (id) => this.bookings.find((b) => b.id === id) ?? null,
+      lockStudentBooking: async (id, studentId) => this.bookings.find((b) => b.id === id && b.studentId === studentId) ?? null,
+      lockCoachBooking: async (id, coachId) => this.bookings.find((b) => b.id === id && this.blockOf(b.blockId)?.coachId === coachId) ?? null,
       getBlock: async (id) => this.blockOf(id),
       activeBookingForBlock: async (blockId) => this.bookings.find((b) => b.blockId === blockId && b.status === 'BOOKED') ?? null,
       countUpcomingBookings: async (studentId, now) =>

@@ -3,7 +3,8 @@ import { z } from 'zod'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { actorOf, requireRole } from '../../../../platform/auth/guards'
 import type { createEnrollmentUseCases, EnrollmentPort } from '../../application/useCases'
-import { coachSchema, meSchema, problemResponses, studentSchema } from './schemas'
+import { problemResponses } from '../../../../platform/errors'
+import { coachSchema, meSchema, studentSchema } from './schemas'
 
 export function enrollmentRoutes(app: FastifyInstance, uc: ReturnType<typeof createEnrollmentUseCases>, port: EnrollmentPort) {
   const r = app.withTypeProvider<ZodTypeProvider>()

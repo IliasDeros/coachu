@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TD, TH, THead, TR } from '@/components/ui/table'
-import { messageForError } from '@/messages/errors'
+import { errorCode, messageForError } from '@/messages/errors'
 import { text2 } from '@/messages/strings'
 
 function RegisterStudentDialog({ onClose }: { onClose: () => void }) {
@@ -19,7 +19,7 @@ function RegisterStudentDialog({ onClose }: { onClose: () => void }) {
   const register = useRegisterStudent({
     mutation: {
       onSuccess: () => { toast.success(text2.students.registered); void queryClient.invalidateQueries(); onClose() },
-      onError: (e) => setError((e as { code?: string }).code === 'EMAIL_TAKEN' ? 'A user with this email already exists.' : messageForError(e)),
+      onError: (e) => setError(errorCode(e) === 'EMAIL_TAKEN' ? 'A user with this email already exists.' : messageForError(e)),
     },
   })
   return (

@@ -48,6 +48,13 @@ export function assertBookable(input: {
   }
 }
 
+/** A coach can cancel any session that has not started; the 24-hour notice applies to students only. */
+export function assertCancellableByCoach(input: { booking: Booking; block: Block; now: Date }): void {
+  const { booking, block, now } = input
+  if (booking.status !== 'BOOKED') throw new DomainError('ALREADY_CANCELLED', 'This session is already cancelled.')
+  if (block.startsAt <= now) throw new DomainError('SESSION_STARTED', 'This session has already started.')
+}
+
 export function assertCancellable(input: { booking: Booking; block: Block; now: Date }): void {
   const { booking, block, now } = input
   if (booking.status !== 'BOOKED') throw new DomainError('ALREADY_CANCELLED', 'This session is already cancelled.')

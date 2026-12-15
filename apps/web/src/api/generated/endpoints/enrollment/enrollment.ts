@@ -31,30 +31,35 @@ import type {
   GetMe403,
   GetMe404,
   GetMe409,
+  GetMe422,
   ListCoaches200Item,
   ListCoaches400,
   ListCoaches401,
   ListCoaches403,
   ListCoaches404,
   ListCoaches409,
+  ListCoaches422,
   ListStudents200Item,
   ListStudents400,
   ListStudents401,
   ListStudents403,
   ListStudents404,
   ListStudents409,
+  ListStudents422,
   ReactivateStudent200,
   ReactivateStudent400,
   ReactivateStudent401,
   ReactivateStudent403,
   ReactivateStudent404,
   ReactivateStudent409,
+  ReactivateStudent422,
   RegisterStudent201,
   RegisterStudent400,
   RegisterStudent401,
   RegisterStudent403,
   RegisterStudent404,
   RegisterStudent409,
+  RegisterStudent422,
   RegisterStudentBody,
   SuspendStudent200,
   SuspendStudent400,
@@ -62,12 +67,14 @@ import type {
   SuspendStudent403,
   SuspendStudent404,
   SuspendStudent409,
+  SuspendStudent422,
   UpdateMe200,
   UpdateMe400,
   UpdateMe401,
   UpdateMe403,
   UpdateMe404,
   UpdateMe409,
+  UpdateMe422,
   UpdateMeBody
 } from '../../model';
 
@@ -144,11 +151,11 @@ export const getGetMeQueryKey = () => {
     const queryKey = [
     `/api/v1/me`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMe>>, ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409>>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMe>>, ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409 | GetMe422>>;
     }
 
 
-export const getGetMeQueryOptions = <TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetMeQueryOptions = <TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409 | GetMe422>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -167,11 +174,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>
-export type GetMeQueryError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409>
+export type GetMeQueryError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409 | GetMe422>
 
 
 /** @summary Current user */
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409>>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409 | GetMe422>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getMe>>,
@@ -182,7 +189,7 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Err
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
 /** @summary Current user */
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409>>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409 | GetMe422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getMe>>,
@@ -193,12 +200,12 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Err
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
 /** @summary Current user */
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409>>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409 | GetMe422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
 /** @summary Current user */
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409>>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<GetMe400 | GetMe401 | GetMe403 | GetMe404 | GetMe409 | GetMe422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> } {
@@ -243,7 +250,7 @@ export const updateMe = async (updateMeBody: UpdateMeBody, options?: Parameters<
 
 export const getUpdateMeMutationKey = () => ['updateMe'] as const;
 
-export const getUpdateMeMutationOptions = <TError = ErrorType<UpdateMe400 | UpdateMe401 | UpdateMe403 | UpdateMe404 | UpdateMe409>,
+export const getUpdateMeMutationOptions = <TError = ErrorType<UpdateMe400 | UpdateMe401 | UpdateMe403 | UpdateMe404 | UpdateMe409 | UpdateMe422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext> => {
 
@@ -272,11 +279,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateMeMutationResult = NonNullable<Awaited<ReturnType<typeof updateMe>>>
     export type UpdateMeMutationBody = UpdateMeBody
-    export type UpdateMeMutationError = ErrorType<UpdateMe400 | UpdateMe401 | UpdateMe403 | UpdateMe404 | UpdateMe409>
+    export type UpdateMeMutationError = ErrorType<UpdateMe400 | UpdateMe401 | UpdateMe403 | UpdateMe404 | UpdateMe409 | UpdateMe422>
     export type UpdateMeMutationVariables = {data: UpdateMeBody}
 
     /** @summary Update my time zone */
-export const useUpdateMe = <TError = ErrorType<UpdateMe400 | UpdateMe401 | UpdateMe403 | UpdateMe404 | UpdateMe409>,
+export const useUpdateMe = <TError = ErrorType<UpdateMe400 | UpdateMe401 | UpdateMe403 | UpdateMe404 | UpdateMe409 | UpdateMe422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateMe>>,
@@ -316,11 +323,11 @@ export const getListCoachesQueryKey = () => {
     const queryKey = [
     `/api/v1/coaches`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listCoaches>>, ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409>>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listCoaches>>, ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409 | ListCoaches422>>;
     }
 
 
-export const getListCoachesQueryOptions = <TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getListCoachesQueryOptions = <TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409 | ListCoaches422>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -339,11 +346,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListCoachesQueryResult = NonNullable<Awaited<ReturnType<typeof listCoaches>>>
-export type ListCoachesQueryError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409>
+export type ListCoachesQueryError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409 | ListCoaches422>
 
 
 /** @summary List coaches */
-export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409>>(
+export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409 | ListCoaches422>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listCoaches>>,
@@ -354,7 +361,7 @@ export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCoaches>>, TError> }
 /** @summary List coaches */
-export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409>>(
+export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409 | ListCoaches422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listCoaches>>,
@@ -365,12 +372,12 @@ export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCoaches>>, TError> }
 /** @summary List coaches */
-export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409>>(
+export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409 | ListCoaches422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCoaches>>, TError> }
 /** @summary List coaches */
-export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409>>(
+export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<ListCoaches400 | ListCoaches401 | ListCoaches403 | ListCoaches404 | ListCoaches409 | ListCoaches422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCoaches>>, TError> } {
@@ -417,11 +424,11 @@ export const getListStudentsQueryKey = () => {
     const queryKey = [
     `/api/v1/students`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listStudents>>, ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409>>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listStudents>>, ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409 | ListStudents422>>;
     }
 
 
-export const getListStudentsQueryOptions = <TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStudents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getListStudentsQueryOptions = <TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409 | ListStudents422>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStudents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -440,11 +447,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListStudentsQueryResult = NonNullable<Awaited<ReturnType<typeof listStudents>>>
-export type ListStudentsQueryError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409>
+export type ListStudentsQueryError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409 | ListStudents422>
 
 
 /** @summary List students */
-export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409>>(
+export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409 | ListStudents422>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStudents>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listStudents>>,
@@ -455,7 +462,7 @@ export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStudents>>, TError> }
 /** @summary List students */
-export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409>>(
+export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409 | ListStudents422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStudents>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listStudents>>,
@@ -466,12 +473,12 @@ export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStudents>>, TError> }
 /** @summary List students */
-export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409>>(
+export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409 | ListStudents422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStudents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStudents>>, TError> }
 /** @summary List students */
-export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409>>(
+export function useListStudents<TData = Awaited<ReturnType<typeof listStudents>>, TError = ErrorType<ListStudents400 | ListStudents401 | ListStudents403 | ListStudents404 | ListStudents409 | ListStudents422>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listStudents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listStudents>>, TError> } {
@@ -516,7 +523,7 @@ export const registerStudent = async (registerStudentBody: RegisterStudentBody, 
 
 export const getRegisterStudentMutationKey = () => ['registerStudent'] as const;
 
-export const getRegisterStudentMutationOptions = <TError = ErrorType<RegisterStudent400 | RegisterStudent401 | RegisterStudent403 | RegisterStudent404 | RegisterStudent409>,
+export const getRegisterStudentMutationOptions = <TError = ErrorType<RegisterStudent400 | RegisterStudent401 | RegisterStudent403 | RegisterStudent404 | RegisterStudent409 | RegisterStudent422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerStudent>>, TError,RegisterStudentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof registerStudent>>, TError,RegisterStudentMutationVariables, TContext> => {
 
@@ -545,11 +552,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RegisterStudentMutationResult = NonNullable<Awaited<ReturnType<typeof registerStudent>>>
     export type RegisterStudentMutationBody = RegisterStudentBody
-    export type RegisterStudentMutationError = ErrorType<RegisterStudent400 | RegisterStudent401 | RegisterStudent403 | RegisterStudent404 | RegisterStudent409>
+    export type RegisterStudentMutationError = ErrorType<RegisterStudent400 | RegisterStudent401 | RegisterStudent403 | RegisterStudent404 | RegisterStudent409 | RegisterStudent422>
     export type RegisterStudentMutationVariables = {data: RegisterStudentBody}
 
     /** @summary Register a student */
-export const useRegisterStudent = <TError = ErrorType<RegisterStudent400 | RegisterStudent401 | RegisterStudent403 | RegisterStudent404 | RegisterStudent409>,
+export const useRegisterStudent = <TError = ErrorType<RegisterStudent400 | RegisterStudent401 | RegisterStudent403 | RegisterStudent404 | RegisterStudent409 | RegisterStudent422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerStudent>>, TError,RegisterStudentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof registerStudent>>,
@@ -587,7 +594,7 @@ export const suspendStudent = async (id: string, options?: Parameters<typeof cus
 
 export const getSuspendStudentMutationKey = () => ['suspendStudent'] as const;
 
-export const getSuspendStudentMutationOptions = <TError = ErrorType<SuspendStudent400 | SuspendStudent401 | SuspendStudent403 | SuspendStudent404 | SuspendStudent409>,
+export const getSuspendStudentMutationOptions = <TError = ErrorType<SuspendStudent400 | SuspendStudent401 | SuspendStudent403 | SuspendStudent404 | SuspendStudent409 | SuspendStudent422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspendStudent>>, TError,SuspendStudentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof suspendStudent>>, TError,SuspendStudentMutationVariables, TContext> => {
 
@@ -616,11 +623,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SuspendStudentMutationResult = NonNullable<Awaited<ReturnType<typeof suspendStudent>>>
 
-    export type SuspendStudentMutationError = ErrorType<SuspendStudent400 | SuspendStudent401 | SuspendStudent403 | SuspendStudent404 | SuspendStudent409>
+    export type SuspendStudentMutationError = ErrorType<SuspendStudent400 | SuspendStudent401 | SuspendStudent403 | SuspendStudent404 | SuspendStudent409 | SuspendStudent422>
     export type SuspendStudentMutationVariables = {id: string}
 
     /** @summary Suspend a student */
-export const useSuspendStudent = <TError = ErrorType<SuspendStudent400 | SuspendStudent401 | SuspendStudent403 | SuspendStudent404 | SuspendStudent409>,
+export const useSuspendStudent = <TError = ErrorType<SuspendStudent400 | SuspendStudent401 | SuspendStudent403 | SuspendStudent404 | SuspendStudent409 | SuspendStudent422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suspendStudent>>, TError,SuspendStudentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof suspendStudent>>,
@@ -658,7 +665,7 @@ export const reactivateStudent = async (id: string, options?: Parameters<typeof 
 
 export const getReactivateStudentMutationKey = () => ['reactivateStudent'] as const;
 
-export const getReactivateStudentMutationOptions = <TError = ErrorType<ReactivateStudent400 | ReactivateStudent401 | ReactivateStudent403 | ReactivateStudent404 | ReactivateStudent409>,
+export const getReactivateStudentMutationOptions = <TError = ErrorType<ReactivateStudent400 | ReactivateStudent401 | ReactivateStudent403 | ReactivateStudent404 | ReactivateStudent409 | ReactivateStudent422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reactivateStudent>>, TError,ReactivateStudentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof reactivateStudent>>, TError,ReactivateStudentMutationVariables, TContext> => {
 
@@ -687,11 +694,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type ReactivateStudentMutationResult = NonNullable<Awaited<ReturnType<typeof reactivateStudent>>>
 
-    export type ReactivateStudentMutationError = ErrorType<ReactivateStudent400 | ReactivateStudent401 | ReactivateStudent403 | ReactivateStudent404 | ReactivateStudent409>
+    export type ReactivateStudentMutationError = ErrorType<ReactivateStudent400 | ReactivateStudent401 | ReactivateStudent403 | ReactivateStudent404 | ReactivateStudent409 | ReactivateStudent422>
     export type ReactivateStudentMutationVariables = {id: string}
 
     /** @summary Reactivate a student */
-export const useReactivateStudent = <TError = ErrorType<ReactivateStudent400 | ReactivateStudent401 | ReactivateStudent403 | ReactivateStudent404 | ReactivateStudent409>,
+export const useReactivateStudent = <TError = ErrorType<ReactivateStudent400 | ReactivateStudent401 | ReactivateStudent403 | ReactivateStudent404 | ReactivateStudent409 | ReactivateStudent422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reactivateStudent>>, TError,ReactivateStudentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reactivateStudent>>,

@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react'
 import { addDays, format } from 'date-fns'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { useDeleteBlock, useListMyBlocks } from '@/api/generated/endpoints/scheduling/scheduling'
+import { useCoachCancelBooking, useDeleteBlock, useListMyBlocks } from '@/api/generated/endpoints/scheduling/scheduling'
 import type { ListMyBlocks200Item } from '@/api/generated/model'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useMe } from '@/app/MeContext'
 import { messageForError } from '@/messages/errors'
 import { text2 } from '@/messages/strings'
@@ -35,6 +36,13 @@ export function AvailabilityPage() {
       onError: (e) => setMessage(messageForError(e)),
     },
   })
+  const [confirmCancel, setConfirmCancel] = useState(false)
+  const cancel = useCoachCancelBooking({
+    mutation: {
+      onSuccess: () => { toast.success(text2.availability.sessionCancelled); setConfirmCancel(false); setSelected(null); setMessage(null); void refresh() },
+      onError: (e) => { setConfirmCancel(false); setMessage(messageForError(e)) },
+    },
+  })
   const [nowH, nowM] = formatTime(new Date().toISOString(), me.timezone).split(':').map(Number) as [number, number]
   const nowMin = nowH * 60 + nowM
 
@@ -50,10 +58,23 @@ export function AvailabilityPage() {
       {selected && (
         <Alert tone={selected.booking ? 'warn' : 'info'} className="flex items-center justify-between gap-3">
           <span>
-            {selected.booking ? `${text2.availability.booked}: ${selected.booking.studentName} (${selected.booking.code}). ${text2.availability.cannotDelete}` : text2.availability.free}
+            {selected.booking ? `${text2.availability.booked}: ${selected.booking.studentName} (${selected.booking.code}).` : text2.availability.free}
           </span>
+          {selected.booking && <Button size="sm" variant="destructive" onClick={() => setConfirmCancel(true)}>{text2.availability.cancelSession}</Button>}
           {!selected.booking && <Button size="sm" variant="destructive" onClick={() => del.mutate({ blockId: selected.id })}>{text2.availability.delete}</Button>}
         </Alert>
+      )}
+      {confirmCancel && selected?.booking && (
+        <Dialog open onOpenChange={(o) => !o && setConfirmCancel(false)}>
+          <DialogContent>
+            <DialogTitle>{text2.availability.cancelSessionTitle}</DialogTitle>
+            <p className="text-sm">{selected.booking.studentName} ({selected.booking.code}), {formatTime(selected.startsAt, me.timezone)}. {text2.availability.cancelSessionBody}</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setConfirmCancel(false)}>{text2.availability.keep}</Button>
+              <Button variant="destructive" disabled={cancel.isPending} onClick={() => cancel.mutate({ id: selected.booking!.id })}>{text2.availability.cancelSession}</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
       {message && <Alert tone="error">{message}</Alert>}
       <DayGrid

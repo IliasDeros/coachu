@@ -40,6 +40,13 @@ import type {
   CancelBooking404,
   CancelBooking409,
   CancelBooking422,
+  CoachCancelBooking200,
+  CoachCancelBooking400,
+  CoachCancelBooking401,
+  CoachCancelBooking403,
+  CoachCancelBooking404,
+  CoachCancelBooking409,
+  CoachCancelBooking422,
   CreateBlocks201Item,
   CreateBlocks400,
   CreateBlocks401,
@@ -738,4 +745,75 @@ export const useCancelBooking = <TError = ErrorType<CancelBooking400 | CancelBoo
         TContext
       > => {
       return useMutation(getCancelBookingMutationOptions(options), queryClient);
+    }
+    export const getCoachCancelBookingUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/coaches/me/bookings/${id}/cancel`
+}
+
+/**
+ * @summary Cancel a student's session (coach)
+ */
+export const coachCancelBooking = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<CoachCancelBooking200> => {
+
+  return customFetch<CoachCancelBooking200>(getCoachCancelBookingUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCoachCancelBookingMutationKey = () => ['coachCancelBooking'] as const;
+
+export const getCoachCancelBookingMutationOptions = <TError = ErrorType<CoachCancelBooking400 | CoachCancelBooking401 | CoachCancelBooking403 | CoachCancelBooking404 | CoachCancelBooking409 | CoachCancelBooking422>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof coachCancelBooking>>, TError,CoachCancelBookingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof coachCancelBooking>>, TError,CoachCancelBookingMutationVariables, TContext> => {
+
+const mutationKey = getCoachCancelBookingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof coachCancelBooking>>, CoachCancelBookingMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  coachCancelBooking(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CoachCancelBookingMutationResult = NonNullable<Awaited<ReturnType<typeof coachCancelBooking>>>
+
+    export type CoachCancelBookingMutationError = ErrorType<CoachCancelBooking400 | CoachCancelBooking401 | CoachCancelBooking403 | CoachCancelBooking404 | CoachCancelBooking409 | CoachCancelBooking422>
+    export type CoachCancelBookingMutationVariables = {id: string}
+
+    /** @summary Cancel a student's session (coach) */
+export const useCoachCancelBooking = <TError = ErrorType<CoachCancelBooking400 | CoachCancelBooking401 | CoachCancelBooking403 | CoachCancelBooking404 | CoachCancelBooking409 | CoachCancelBooking422>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof coachCancelBooking>>, TError,CoachCancelBookingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof coachCancelBooking>>,
+        TError,
+        CoachCancelBookingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCoachCancelBookingMutationOptions(options), queryClient);
     }

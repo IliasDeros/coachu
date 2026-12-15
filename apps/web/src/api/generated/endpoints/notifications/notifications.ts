@@ -26,14 +26,20 @@ import type {
 
 import type {
   ListNotifications200,
+  ListNotifications400,
   ListNotifications401,
   ListNotifications403,
   ListNotifications404,
+  ListNotifications409,
+  ListNotifications422,
   ListNotificationsParams,
   MarkNotificationRead200,
+  MarkNotificationRead400,
   MarkNotificationRead401,
   MarkNotificationRead403,
-  MarkNotificationRead404
+  MarkNotificationRead404,
+  MarkNotificationRead409,
+  MarkNotificationRead422
 } from '../../model';
 
 import { customFetch } from '../../../fetcher';
@@ -96,11 +102,11 @@ export const getListNotificationsQueryKey = (params?: ListNotificationsParams,) 
     const queryKey = [
     `/api/v1/notifications`, ...(params ? [params] : [])
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listNotifications>>, ErrorType<ListNotifications401 | ListNotifications403 | ListNotifications404>>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listNotifications>>, ErrorType<ListNotifications400 | ListNotifications401 | ListNotifications403 | ListNotifications404 | ListNotifications409 | ListNotifications422>>;
     }
 
 
-export const getListNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications401 | ListNotifications403 | ListNotifications404>>(params?: ListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getListNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications400 | ListNotifications401 | ListNotifications403 | ListNotifications404 | ListNotifications409 | ListNotifications422>>(params?: ListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -119,11 +125,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listNotifications>>>
-export type ListNotificationsQueryError = ErrorType<ListNotifications401 | ListNotifications403 | ListNotifications404>
+export type ListNotificationsQueryError = ErrorType<ListNotifications400 | ListNotifications401 | ListNotifications403 | ListNotifications404 | ListNotifications409 | ListNotifications422>
 
 
 /** @summary My notifications */
-export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications401 | ListNotifications403 | ListNotifications404>>(
+export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications400 | ListNotifications401 | ListNotifications403 | ListNotifications404 | ListNotifications409 | ListNotifications422>>(
  params: undefined |  ListNotificationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listNotifications>>,
@@ -134,7 +140,7 @@ export function useListNotifications<TData = Awaited<ReturnType<typeof listNotif
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listNotifications>>, TError> }
 /** @summary My notifications */
-export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications401 | ListNotifications403 | ListNotifications404>>(
+export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications400 | ListNotifications401 | ListNotifications403 | ListNotifications404 | ListNotifications409 | ListNotifications422>>(
  params?: ListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listNotifications>>,
@@ -145,12 +151,12 @@ export function useListNotifications<TData = Awaited<ReturnType<typeof listNotif
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listNotifications>>, TError> }
 /** @summary My notifications */
-export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications401 | ListNotifications403 | ListNotifications404>>(
+export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications400 | ListNotifications401 | ListNotifications403 | ListNotifications404 | ListNotifications409 | ListNotifications422>>(
  params?: ListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listNotifications>>, TError> }
 /** @summary My notifications */
-export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications401 | ListNotifications403 | ListNotifications404>>(
+export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ListNotifications400 | ListNotifications401 | ListNotifications403 | ListNotifications404 | ListNotifications409 | ListNotifications422>>(
  params?: ListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listNotifications>>, TError> } {
@@ -195,7 +201,7 @@ export const markNotificationRead = async (id: string, options?: Parameters<type
 
 export const getMarkNotificationReadMutationKey = () => ['markNotificationRead'] as const;
 
-export const getMarkNotificationReadMutationOptions = <TError = ErrorType<MarkNotificationRead401 | MarkNotificationRead403 | MarkNotificationRead404>,
+export const getMarkNotificationReadMutationOptions = <TError = ErrorType<MarkNotificationRead400 | MarkNotificationRead401 | MarkNotificationRead403 | MarkNotificationRead404 | MarkNotificationRead409 | MarkNotificationRead422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,MarkNotificationReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,MarkNotificationReadMutationVariables, TContext> => {
 
@@ -224,11 +230,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type MarkNotificationReadMutationResult = NonNullable<Awaited<ReturnType<typeof markNotificationRead>>>
 
-    export type MarkNotificationReadMutationError = ErrorType<MarkNotificationRead401 | MarkNotificationRead403 | MarkNotificationRead404>
+    export type MarkNotificationReadMutationError = ErrorType<MarkNotificationRead400 | MarkNotificationRead401 | MarkNotificationRead403 | MarkNotificationRead404 | MarkNotificationRead409 | MarkNotificationRead422>
     export type MarkNotificationReadMutationVariables = {id: string}
 
     /** @summary Mark a notification read */
-export const useMarkNotificationRead = <TError = ErrorType<MarkNotificationRead401 | MarkNotificationRead403 | MarkNotificationRead404>,
+export const useMarkNotificationRead = <TError = ErrorType<MarkNotificationRead400 | MarkNotificationRead401 | MarkNotificationRead403 | MarkNotificationRead404 | MarkNotificationRead409 | MarkNotificationRead422>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,MarkNotificationReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof markNotificationRead>>,

@@ -4,6 +4,13 @@ import { tz, TZDate } from '@date-fns/tz'
 export const HORIZON_WEEKS = 8
 const WEEK_MS = 7 * 24 * 3_600_000
 
+/** Calendar-date key (yyyy-MM-dd) <-> a browser-local Date at midnight. Keys are zone-free labels, which is what DayPicker cells are. */
+export const keyToDate = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number) as [number, number, number]
+  return new Date(y, m - 1, d)
+}
+export const dateToKey = (d: Date) => format(d, 'yyyy-MM-dd')
+
 export const dayKey = (iso: string, zone: string) => format(new Date(iso), 'yyyy-MM-dd', { in: tz(zone) })
 
 /** UTC range covering the visible calendar month in `zone`, clamped to now..horizon. null when nothing is bookable. */
