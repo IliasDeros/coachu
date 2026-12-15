@@ -32,7 +32,6 @@ export function BookingPage() {
     { query: { enabled: !!search.coachId && !!range, refetchOnWindowFocus: true } },
   )
   const byDay = useMemo(() => groupByDay(slots.data ?? [], me.timezone), [slots.data, me.timezone])
-  const coach = coaches.data?.find((c) => c.id === search.coachId)
   const daySlots = search.date ? (byDay.get(search.date) ?? []) : []
   const set = (patch: Partial<BookingSearch>) => navigate({ search: (prev: BookingSearch) => ({ ...prev, ...patch }) })
 
@@ -54,9 +53,6 @@ export function BookingPage() {
               </Card>
             </button>
           ))}
-          {coach && search.date && daySlots.length > 0 && (
-            <Card><CardHeader><CardTitle>{text.booking.summary}</CardTitle></CardHeader><CardContent className="text-sm">{coach.name}</CardContent></Card>
-          )}
         </div>
         <div>
           {!search.coachId ? (
